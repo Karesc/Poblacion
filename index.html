@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispersión Espacial de una Especie con Álgebra Lineal</title>
+    <style>
+        :root {
+            --bg-dark: #060e12;
+            --bg-card: rgba(14, 30, 38, 0.88);
+            --bg-inset: rgba(7, 17, 23, 0.92);
+            --text-main: #f0fdf4;
+            --text-muted: #94a3b8;
+            --accent-green: #34d399;
+            --accent-teal: #2dd4bf;
+            --accent-amber: #fbbf24;
+            --border: rgba(52, 211, 153, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(52, 211, 153, 0.16), transparent 38%),
+                radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.14), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.08), transparent 45%),
+                var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1.25rem 4rem;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.8rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        .pill {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-green);
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            padding: 0.25rem 0.8rem;
+            border-radius: 999px;
+            margin-bottom: 0.7rem;
+        }
+
+        h1 {
+            font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+            font-weight: 800;
+            background: linear-gradient(90deg, #f0fdf4, var(--accent-green), var(--accent-teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            max-width: 840px;
+            margin: 0 auto;
+            font-size: 0.96rem;
+        }
+
+        .controls-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 1.2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.35rem;
+            margin-bottom: 2rem;
+            align-items: center;
+        }
+
+        .control {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .control-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .control-top span.val {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--accent-green);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+        }
+
+        .metric-box {
+            background: var(--bg-inset);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.84rem;
+            color: var(--accent-amber);
+        }
+
+        .visual-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.4rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .card h2 {
+            font-size: 1.05rem;
+            color: var(--text-main);
+        }
+
+        .card p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .canvas-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #040b0e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .math-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .math-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+
+        .math-box h3 {
+            font-size: 0.98rem;
+            color: var(--accent-green);
+            margin-bottom: 0.45rem;
+        }
+
+        .math-box p {
+            font-size: 0.87rem;
+            color: var(--text-muted);
+        }
+
+        .math-box code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 0.1rem 0.38rem;
+            border-radius: 5px;
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 900px) {
+            .visual-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="pill">Biología Matemática &amp; Álgebra Lineal</div>
+        <h1>Propagación Espacial de una Especie en un Hábitat</h1>
+        <p>
+            Representa el hábitat como una malla de parches espaciales y modela cómo se propaga una población mediante
+            multiplicaciones matriciales <strong>p<sub>t+1</sub> = G D p<sub>t</sub></strong>, combinando dispersión entre
+            celdas vecinas, calidad de hábitat y tasa de crecimiento local.
+        </p>
+    </header>
+
+    <div class="controls-bar">
+        <div class="control">
+            <div class="control-top">
+                <label for="stepSlider">Pasos de tiempo (t)</label>
+                <span class="val" id="stepVal">12</span>
+            </div>
+            <input type="range" id="stepSlider" min="0" max="45" step="1" value="12">
+        </div>
+
+        <div class="control">
+            <div class="control-top">
+                <label for="dispSlider">Tasa de dispersión (d)</label>
+                <span class="val" id="dispVal">0.28</span>
+            </div>
+            <input type="range" id="dispSlider" min="0.02" max="0.60" step="0.02" value="0.28">
+        </div>
+
+        <div class="control">
+            <div class="control-top">
+                <label for="growthSlider">Tasa de crecimiento local (r)</label>
+                <span class="val" id="growthVal">1.06</span>
+            </div>
+            <input type="range" id="growthSlider" min="0.85" max="1.25" step="0.01" value="1.06">
+        </div>
+
+        <div class="metric-box" id="eigBox">
+            Eigenvalor dominante λ₁: -- | Población total: --
+        </div>
+    </div>
+
+    <div class="visual-grid">
+        <div class="card">
+            <h2>1. Calidad del Hábitat y Corredores</h2>
+            <p>Zonas favorables (verde claro) y barreras/zonas hostiles (oscuro) que modulan el paso y crecimiento.</p>
+            <div class="canvas-box"><canvas id="habitatCanvas"></canvas></div>
+        </div>
+
+        <div class="card">
+            <h2>2. Densidad Poblacional en el Tiempo t</h2>
+            <p>Distribución espacial p<sub>t</sub> tras introducir un foco inicial en la región inferior izquierda.</p>
+            <div class="canvas-box"><canvas id="popCanvas"></canvas></div>
+        </div>
+
+        <div class="card">
+            <h2>3. Perfil Espacial Dominante (Eigenvector v₁)</h2>
+            <p>Patrón espacial asintótico asociado al eigenvalor dominante λ₁ del operador M = G D.</p>
+            <div class="canvas-box"><canvas id="eigenCanvas"></canvas></div>
+        </div>
+    </div>
+
+    <div class="math-strip">
+        <div class="math-box">
+            <h3>1. Operador de Dispersión y Crecimiento</h3>
+            <p>
+                El estado espacial se apila en un vector <code>p<sub>t</sub></code>. Cada paso aplica primero el reparto
+                hacia celdas vecinas ponderado por la permeabilidad del hábitat y luego multiplica por el factor de
+                crecimiento local de cada parche.
+            </p>
+        </div>
+
+        <div class="math-box">
+            <h3>2. Eigenvalor Dominante (λ₁) y Persistencia</h3>
+            <p>
+                El crecimiento o extinción global a largo plazo está controlado por el radio espectral <code>λ₁</code> del
+                operador matricial: valores <code>λ₁ &gt; 1</code> indican expansión poblacional; <code>λ₁ &lt; 1</code>, declive.
+            </p>
+        </div>
+
+        <div class="math-box">
+            <h3>3. Focos y Sumideros Ecológicos</h3>
+            <p>
+                El eigenvector dominante <code>v₁</code> (obtenido mediante iteración de potencias) revela qué parches
+                concentran mayor densidad estable cuando el hábitat tiene parches favorables conectados por corredores.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+const N = 24;
+const numCells = N * N;
+
+// Construye un mapa de calidad de hábitat h(r, c) en [0.25, 1.0] con un corredor central
+function buildHabitat() {
+    const h = new Float64Array(numCells);
+    for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+            const nr = r / (N - 1);
+            const nc = c / (N - 1);
+
+            // Dos manchas de hábitat favorable
+            const d1 = Math.hypot((nc - 0.28) / 0.18, (nr - 0.72) / 0.18);
+            const d2 = Math.hypot((nc - 0.72) / 0.22, (nr - 0.28) / 0.20);
+            // Corredor diagonal suave
+            const corridor = Math.exp(-Math.pow((nr + nc - 1.0) / 0.14, 2));
+
+            let quality = 0.28 + 0.45 * Math.exp(-d1 * d1) + 0.55 * Math.exp(-d2 * d2) + 0.30 * corridor;
+            h[r * N + c] = Math.max(0.20, Math.min(1.0, quality));
+        }
+    }
+    return h;
+}
+
+const habitat = buildHabitat();
+
+function getNeighbors(idx) {
+    const r = Math.floor(idx / N);
+    const c = idx % N;
+    const list = [];
+    if (r > 0) list.push((r - 1) * N + c);
+    if (r < N - 1) list.push((r + 1) * N + c);
+    if (c > 0) list.push(r * N + (c - 1));
+    if (c < N - 1) list.push(r * N + (c + 1));
+    return list;
+}
+
+// Aplica el operador lineal M * v = G * (D * v) sin necesitar almacenar una matriz densa de 576x576
+function applyOperator(v, dispRate, growthRate) {
+    // 1. Dispersión D * v: cada celda retiene (1 - dispRate) y reparte dispRate a vecinos ponderados por hábitat
+    const dispersed = new Float64Array(numCells);
+    for (let i = 0; i < numCells; i++) {
+        const neighbors = getNeighbors(i);
+        let weightSum = 0;
+        const weights = neighbors.map(nb => {
+            const w = habitat[nb];
+            weightSum += w;
+            return w;
+        });
+
+        const stay = v[i] * (1 - dispRate);
+        dispersed[i] += stay;
+
+        const outgoing = v[i] * dispRate;
+        if (weightSum > 0) {
+            for (let k = 0; k < neighbors.length; k++) {
+                dispersed[neighbors[k]] += outgoing * (weights[k] / weightSum);
+            }
+        } else {
+            dispersed[i] += outgoing;
+        }
+    }
+
+    // 2. Crecimiento local G * dispersed: modulado por calidad del hábitat y tasa r
+    const next = new Float64Array(numCells);
+    for (let i = 0; i < numCells; i++) {
+        const localFactor = 0.75 + 0.50 * habitat[i];
+        next[i] = dispersed[i] * growthRate * localFactor;
+    }
+    return next;
+}
+
+// Estima eigenvalor dominante y eigenvector mediante iteración de potencias
+function dominantEigenpair(dispRate, growthRate) {
+    let vec = new Float64Array(numCells).fill(1 / Math.sqrt(numCells));
+    let lambda = 1;
+
+    for (let iter = 0; iter < 35; iter++) {
+        const next = applyOperator(vec, dispRate, growthRate);
+        let norm = 0;
+        for (let i = 0; i < numCells; i++) norm += next[i] * next[i];
+        norm = Math.sqrt(norm) || 1e-12;
+        lambda = norm;
+        for (let i = 0; i < numCells; i++) vec[i] = next[i] / norm;
+    }
+
+    // Normalizar eigenvector para visualización en [0, 1]
+    let maxV = 0;
+    for (let i = 0; i < numCells; i++) {
+        const absV = Math.abs(vec[i]);
+        if (absV > maxV) maxV = absV;
+    }
+    const normVec = new Float64Array(numCells);
+    for (let i = 0; i < numCells; i++) normVec[i] = Math.abs(vec[i]) / (maxV || 1);
+
+    return { lambda, eigenvector: normVec };
+}
+
+function drawGridCanvas(canvasId, values, normalizeMax, mode) {
+    const canvas = document.getElementById(canvasId);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cellW = w / N;
+    const cellH = h / N;
+    const maxVal = normalizeMax || 1;
+
+    for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+            const v = Math.max(0, values[r * N + c] / maxVal);
+            const t = Math.min(1, Math.pow(v, 0.65));
+
+            if (mode === 'habitat') {
+                const red = Math.floor(14 + 28 * t);
+                const green = Math.floor(35 + 185 * t);
+                const blue = Math.floor(42 + 125 * t);
+                ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+            } else if (mode === 'pop') {
+                const red = Math.floor(12 + 235 * Math.pow(t, 1.4));
+                const green = Math.floor(25 + 215 * t);
+                const blue = Math.floor(38 + 90 * (1 - t * 0.5));
+                ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+            } else {
+                const red = Math.floor(20 + 230 * Math.pow(t, 1.2));
+                const green = Math.floor(30 + 175 * t);
+                const blue = Math.floor(55 + 195 * (1 - t * 0.4));
+                ctx.fillStyle = `rgb(${red}, ${green}, ${blue})`;
+            }
+
+            ctx.fillRect(c * cellW, r * cellH, Math.ceil(cellW), Math.ceil(cellH));
+        }
+    }
+}
+
+function updateSimulation() {
+    const steps = parseInt(document.getElementById('stepSlider').value, 10);
+    const dispRate = parseFloat(document.getElementById('dispSlider').value);
+    const growthRate = parseFloat(document.getElementById('growthSlider').value);
+
+    document.getElementById('stepVal').textContent = steps;
+    document.getElementById('dispVal').textContent = dispRate.toFixed(2);
+    document.getElementById('growthVal').textContent = growthRate.toFixed(2);
+
+    // Población inicial concentrada en un foco inferior izquierdo
+    let pop = new Float64Array(numCells);
+    for (let r = N - 5; r < N - 1; r++) {
+        for (let c = 1; c < 5; c++) {
+            pop[r * N + c] = 1.0;
+        }
+    }
+
+    for (let t = 0; t < steps; t++) {
+        pop = applyOperator(pop, dispRate, growthRate);
+    }
+
+    let totalPop = 0;
+    let maxPop = 1e-9;
+    for (let i = 0; i < numCells; i++) {
+        totalPop += pop[i];
+        if (pop[i] > maxPop) maxPop = pop[i];
+    }
+
+    const { lambda, eigenvector } = dominantEigenpair(dispRate, growthRate);
+    document.getElementById('eigBox').textContent =
+        `Eigenvalor dominante λ₁: ${lambda.toFixed(3)} | Población total: ${totalPop.toFixed(1)}`;
+
+    drawGridCanvas('habitatCanvas', habitat, 1.0, 'habitat');
+    drawGridCanvas('popCanvas', pop, maxPop, 'pop');
+    drawGridCanvas('eigenCanvas', eigenvector, 1.0, 'eigen');
+}
+
+['stepSlider', 'dispSlider', 'growthSlider'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateSimulation);
+});
+
+window.addEventListener('resize', updateSimulation);
+updateSimulation();
+</script>
+</body>
+</html>
